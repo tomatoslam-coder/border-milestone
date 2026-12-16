@@ -1,0 +1,149 @@
+{
+  "events": {
+    "EVT_EXCOMMUNICATION": {
+      "id": "EVT_EXCOMMUNICATION",
+      "priority": "P0",
+      "title": "聖輝破門令",
+      "advisor": "馬克",
+      "body": "教團主教今晨將破門令釘在城門《無名界碑》上，農民人心惶惶，本季將無法舉行祈福儀式。",
+      "choices": [
+        { "id": "BRIBE_OFF", "label": "花 80 金經商會暗中打點撤銷破門令", "costGold": 80, "effects": { "hostileCooldownPiety": 3 } },
+        { "id": "ENDURE", "label": "硬扛破門令（安全度 -20）", "costGold": 0, "effects": { "security": -20, "hostileCooldownPiety": 3 } }
+      ]
+    },
+    "HERO_PASS_THROUGH": {
+      "id": "HERO_PASS_THROUGH",
+      "priority": "P1",
+      "title": "勇者團隊過境要求補給",
+      "advisor": "莉娜",
+      "body": "勇者小隊的聖劍擦得很亮，可惜腦子不太好使。他們正打算北上進攻魔王前哨，要在咱們城裡補給。",
+      "choices": [
+        { "id": "HOST_HERO", "label": "熱情免費招待（-30金 / -20糧｜秩序+10、虔誠+5、魔王威脅+25）", "costGold": 30, "costFood": 20, "effects": { "order": 10, "piety": 5, "demonThreat": 25 } },
+        { "id": "OVERCHARGE_HERO", "label": "開出天價黑店帳單趕客（+40金｜秩序-10、魔王威脅-15、勇者記仇）", "costGold": 0, "effects": { "gold": 40, "order": -10, "demonThreat": -15, "heroGrudge": true } },
+        { "id": "MISLEAD_HERO", "label": "【暗巷情報網】花 30 金篡改勇者地圖，引向東林與魔物巢", "requireCommerce": 20, "costGold": 30, "effects": { "commerce": 8, "goblinPressure": -25, "neighborAWealth": -15 } }
+      ]
+    },
+    "HERO_GRUDGE_PASS": {
+      "id": "HERO_GRUDGE_PASS",
+      "priority": "P1",
+      "title": "記仇的勇者再度登門",
+      "advisor": "莉娜",
+      "body": "勇者團隊顯然還記得上次那張天價帳單。他們拒絕普通招待，要麼交出雙倍補給，要麼城門口見真章。",
+      "choices": [
+        { "id": "DOUBLE_HOST", "label": "咬牙交出雙倍補給平息怒火（-60金 / -40糧）", "costGold": 60, "costFood": 40, "effects": { "heroGrudge": false, "demonThreat": 15 } },
+        { "id": "FIGHT_HERO", "label": "拒不低頭，直接迎戰勇者團隊！", "costGold": 0, "effects": { "triggerSiege": "SIEGE_HERO" } }
+      ]
+    },
+    "DRG_GOLD_NEST": {
+      "id": "DRG_GOLD_NEST",
+      "priority": "P1",
+      "title": "金幣山上的不速之客",
+      "advisor": "馬克",
+      "body": "領主大人，一頭赤紅巨龍剛掀翻銀庫瓦片，正把肚皮貼在您的金幣山上打鼾。好消息是，稅官和教廷募捐團剛才在城門口掉頭跑了。",
+      "choices": [
+        { "id": "LET_SLEEP", "label": "任牠睡在銀庫上 3 季（免稅官騷擾、每季+1碎片｜凍結50%現金、每季修屋-20金）", "costGold": 0, "effects": { "dragonState": "VAULT", "dragonTurns": 3 } },
+        { "id": "MOVE_HILL", "label": "花 2 魔晶請牠搬去城外山頂築巢 6 季（龍威零哥布林｜每季叼走5頭牛 -15糧）", "costMana": 2, "effects": { "dragonState": "HILL", "dragonTurns": 6, "goblinPressure": -100 } },
+        { "id": "DRIVE_AWAY", "label": "派冒險者強行驅趕（需冒險者戰力≥90，勝得+6魔晶、敗則龍息燒城）", "costGold": 0, "effects": { "dragonFight": 90 } }
+      ]
+    },
+    "DRG_FINE_WINE": {
+      "id": "DRG_FINE_WINE",
+      "priority": "P1",
+      "title": "巨龍尋訪失傳陳釀",
+      "advisor": "馬克",
+      "body": "一頭老巨龍降落在酒館屋頂，聲稱聞到了罕見的麥芽香氣。若肯交出陳釀，牠願意吐一口龍焰替本城暖冬。",
+      "choices": [
+        { "id": "OFFER_WINE", "label": "交出 60 糧與 40 金釀製烈酒（下 2 個寒冬糧產維持 100% 且不結冰）", "costGold": 40, "costFood": 60, "effects": { "dragonWarmedWinters": 2 } },
+        { "id": "DECLINE", "label": "婉拒送客（無事發生）", "costGold": 0, "effects": {} }
+      ]
+    },
+    "DRG_NOISY_CAVE": {
+      "id": "DRG_NOISY_CAVE",
+      "priority": "P1",
+      "title": "巨龍嫌棄附近魔物太吵",
+      "advisor": "巴頓",
+      "body": "盤旋山脊的巨龍對林邊哥布林的嚎叫極為不滿。牠隨口許諾，誰讓山谷安靜下來，便賞一批古遺跡寶藏。",
+      "choices": [
+        { "id": "PAY_CLEAR", "label": "出資 50 金加速清剿（立刻 +150 金、+4 魔晶、揭露古遺跡）", "costGold": 50, "effects": { "gold": 150, "manaCrystal": 4, "goblinPressure": -30, "ruinDiscovered": true } },
+        { "id": "IGNORE_DRG", "label": "暫不理會（無事發生）", "costGold": 0, "effects": {} }
+      ]
+    },
+    "HERO_DRAGON_CLASH": {
+      "id": "HERO_DRAGON_CLASH",
+      "priority": "P1",
+      "title": "【連動災難】勇者入城屠龍！",
+      "advisor": "巴頓",
+      "body": "勇者團隊巡遊至此，一眼看見正在本城棲息的巨龍，拔出聖劍高喊為民除害——再不介入，半座城區都要被拆成瓦礫！",
+      "choices": [
+        { "id": "HELP_HERO", "label": "順水推舟幫勇者驅龍（秩序+10、虔誠+10｜城區受創 安全-20、維修-80金）", "costGold": 80, "effects": { "order": 10, "piety": 10, "security": -20, "clearDragon": true } },
+        { "id": "HELP_DRAGON", "label": "幫巨龍聯手擊退勇者（獲賞 +5 魔晶、勇者休整 6 季｜魔族+15、秩序-15）", "costGold": 0, "effects": { "manaCrystal": 5, "demon": 15, "order": -15, "repelHero": true } },
+        { "id": "MISLEAD_CLASH", "label": "【暗巷情報網】花 30 金放假情報引開勇者（保住城池與巨龍，零損失！）", "requireCommerce": 20, "costGold": 30, "effects": { "commerce": 8 } }
+      ]
+    },
+    "EVT_FISHMEN_INFILTRATE": {
+      "id": "EVT_FISHMEN_INFILTRATE",
+      "priority": "P2",
+      "title": "魚人沿護城河潛水滲透",
+      "advisor": "巴頓",
+      "body": "護城河水面昨夜冒出大量腥臭氣泡，幾隊持叉魚人趁夜摸上岸企圖劫掠倉房。",
+      "choices": [
+        { "id": "HIRE_DRIVE", "label": "花 30 金請冒險者沿河驅離", "costGold": 30, "effects": {} },
+        { "id": "TANK_FISHMEN", "label": "硬扛滲透損失（安全-12、糧食-25）", "costGold": 0, "effects": { "security": -12, "food": -25 } }
+      ]
+    },
+    "GREED_BEGGARS": {
+      "id": "GREED_BEGGARS",
+      "priority": "P2",
+      "title": "銀庫豐盈・流民乞丐湧入城門",
+      "advisor": "馬克",
+      "body": "本城富裕的名聲傳遍荒野，城門口已擠滿伸手討食的流民。不處理的話，治安遲早出事。",
+      "choices": [
+        { "id": "SOUP_KITCHEN", "label": "花 30 金開倉施粥招納（人口 +8）", "costGold": 30, "effects": { "pop": 8 } },
+        { "id": "DRIVE_BEGGARS", "label": "驅離城門（安全 -5）", "costGold": 0, "effects": { "security": -5 } }
+      ]
+    },
+    "GREED_CHURCH_DONATE": {
+      "id": "GREED_CHURCH_DONATE",
+      "priority": "P2",
+      "title": "教廷登門勸捐",
+      "advisor": "馬克",
+      "body": "聖輝修道院的執事帶著微笑走進銀庫，暗示領主大人近來財源廣進，理當為聖光略表心意。",
+      "choices": [
+        { "id": "DONATE", "label": "捐出 15% 現金（虔誠 +10）", "costGoldPercent": 0.15, "effects": { "piety": 10 } },
+        { "id": "REFUSE_DONATE", "label": "冷臉回絕（虔誠 -10）", "costGold": 0, "effects": { "piety": -10 } }
+      ]
+    },
+    "GREED_KING_TAX": {
+      "id": "GREED_KING_TAX",
+      "priority": "P2",
+      "title": "王國特使徵收特別邊境軍稅",
+      "advisor": "馬克",
+      "body": "王都聽聞您銀庫頗豐，特使帶著蓋滿火漆的稅單登門，要求即刻上繳一成半現金。",
+      "choices": [
+        { "id": "PAY_TAX", "label": "如數上繳 15% 現金（秩序 +5）", "costGoldPercent": 0.15, "effects": { "order": 5 } },
+        { "id": "BRIBE_ENVOY", "label": "花 80 金經商會私下打點特使避稅（商會 +6）", "costGold": 80, "effects": { "commerce": 6 } }
+      ]
+    },
+    "EVT_MERC_RIOT": {
+      "id": "EVT_MERC_RIOT",
+      "priority": "P3",
+      "title": "重裝傭兵久無戰事酒後鬧事",
+      "advisor": "巴頓",
+      "body": "城裡那幫拿大劍的傭兵連續兩季沒接到賞金單，昨晚在酒館掀翻了三張長桌。",
+      "choices": [
+        { "id": "COMPENSATE", "label": "花 20 金安撫酒館老闆", "costGold": 20, "effects": {} },
+        { "id": "IGNORE_RIOT", "label": "任其自生自滅（安全 -8）", "costGold": 0, "effects": { "security": -8 } }
+      ]
+    },
+    "EVT_ARCANE_ACCIDENT": {
+      "id": "EVT_ARCANE_ACCIDENT",
+      "priority": "P3",
+      "title": "鍊金室小型魔力爆燃",
+      "advisor": "馬克",
+      "body": "書齋塔頂剛才冒出一團紫煙，幾名學徒毫髮無傷，但屋頂瓦片又得花錢重鋪。",
+      "choices": [
+        { "id": "PAY_REPAIR", "label": "撥款 15 金修繕鍊金室", "costGold": 15, "effects": {} }
+      ]
+    }
+  }
+}

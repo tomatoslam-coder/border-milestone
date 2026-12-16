@@ -1,0 +1,87 @@
+{
+  "sieges": {
+    "SIEGE_GOBLIN": {
+      "id": "SIEGE_GOBLIN",
+      "name": "哥布林軍團攻城",
+      "difficulty": 55,
+      "rewardGold": 50,
+      "rewardMana": 0,
+      "pressureKey": "goblinPressure",
+      "winReduce": 40,
+      "pyrrhicReduce": 30,
+      "advisor": "巴頓",
+      "desc": "東北林緣的黑壓壓綠潮已集結完畢，他們抬著簡陋攻城槌直奔城門而來。",
+      "sprite_path": null
+    },
+    "SIEGE_SLIME": {
+      "id": "SIEGE_SLIME",
+      "name": "史萊姆地下腐化潮",
+      "difficulty": 65,
+      "rewardGold": 0,
+      "rewardMana": 2,
+      "pressureKey": "slimeAnomaly",
+      "winReduce": 40,
+      "pyrrhicReduce": 30,
+      "advisor": "巴頓",
+      "desc": "地下排水溝湧出大量酸蝕黏液，城內石基正發出刺耳的腐蝕聲。",
+      "sprite_path": null
+    },
+    "SIEGE_MERCHANT": {
+      "id": "SIEGE_MERCHANT",
+      "name": "商會高價僱傭兵襲城",
+      "difficulty": 80,
+      "rewardGold": 100,
+      "rewardMana": 0,
+      "hostileFaction": "commerce",
+      "advisor": "莉娜",
+      "desc": "自由商會顯然不想再聽您解釋。他們出重金雇來的精銳傭兵已列陣在官道外。",
+      "sprite_path": null
+    },
+    "SIEGE_DEMON": {
+      "id": "SIEGE_DEMON",
+      "name": "魔王軍精銳前哨攻城",
+      "difficulty": 85,
+      "rewardGold": 100,
+      "rewardMana": 3,
+      "pressureKey": "demonThreat",
+      "winReduce": 40,
+      "pyrrhicReduce": 30,
+      "advisor": "巴頓",
+      "desc": "北方烽火已熄，魔族重甲先鋒正跨過荒原。這一仗不是為了體面，是為了活命。",
+      "sprite_path": null
+    },
+    "SIEGE_KING": {
+      "id": "SIEGE_KING",
+      "name": "王國正規討伐軍攻城",
+      "difficulty": 90,
+      "rewardGold": 120,
+      "rewardMana": 0,
+      "hostileFaction": "order",
+      "advisor": "馬克",
+      "desc": "王國的稅官沒來，來的是一整支紀律嚴明的討伐軍。他們稱您為邊境叛逆。",
+      "sprite_path": null
+    },
+    "SIEGE_CHURCH": {
+      "id": "SIEGE_CHURCH",
+      "name": "聖殿騎士團淨化攻城",
+      "difficulty": 90,
+      "rewardGold": 120,
+      "rewardMana": 0,
+      "hostileFaction": "piety",
+      "advisor": "巴頓",
+      "desc": "聖輝教團將本城定性為異端溫床，白甲聖殿騎士正舉著火把逼近城牆。",
+      "sprite_path": null
+    },
+    "SIEGE_HERO": {
+      "id": "SIEGE_HERO",
+      "name": "勇者團隊討伐戰",
+      "difficulty": 100,
+      "rewardGold": 150,
+      "rewardMana": 2,
+      "isHero": true,
+      "advisor": "莉娜",
+      "desc": "傳說中的勇者團隊已抵達城門，聖劍直指領主廳——看來在世人眼中，您才是真正的魔王。",
+      "sprite_path": null
+    }
+  }
+}

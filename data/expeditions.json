@@ -1,0 +1,88 @@
+{
+  "supplies": [
+    { "id": "NONE", "name": "不帶補給", "costGold": 0, "costMana": 0, "powerBonus": 0 },
+    { "id": "OIL", "name": "火油與乾糧", "costGold": 25, "costMana": 0, "powerBonus": 10 },
+    { "id": "POTION", "name": "鍊金藥水與魔晶彈", "costGold": 40, "costMana": 1, "powerBonus": 25 }
+  ],
+  "bountyPresets": [0, 40, 80, 120],
+  "targets": [
+    {
+      "id": "CAVE_GOB_S",
+      "name": "哥布林小洞",
+      "difficulty": 40,
+      "isMonster": true,
+      "churchCrusadeEligible": true,
+      "baseGold": 45,
+      "baseMana": 0,
+      "effects": { "goblinPressure": -30 },
+      "desc": "清理林緣小型哥布林據點，壓低偷牛掠奪威脅。",
+      "sprite_path": null
+    },
+    {
+      "id": "CAVE_GOB_L",
+      "name": "哥布林大巢",
+      "difficulty": 65,
+      "isMonster": true,
+      "churchCrusadeEligible": true,
+      "baseGold": 90,
+      "baseMana": 1,
+      "effects": { "goblinPressure": -55 },
+      "desc": "直搗哥布林主力巢穴，大幅壓制軍團成型並繳獲魔晶。",
+      "sprite_path": null
+    },
+    {
+      "id": "CAVE_SLIME",
+      "name": "史萊姆腐化窟",
+      "difficulty": 60,
+      "isMonster": true,
+      "churchCrusadeEligible": true,
+      "baseGold": 70,
+      "baseMana": 2,
+      "effects": { "slimeAnomaly": -45 },
+      "desc": "深入地下清除異常黏液；若非聖戰淨化，過度清剿可能引發下季反彈。",
+      "sprite_path": null
+    },
+    {
+      "id": "CAVE_RUIN",
+      "name": "巨龍揭露古遺跡",
+      "difficulty": 85,
+      "isMonster": true,
+      "churchCrusadeEligible": false,
+      "requireFlag": "ruinDiscovered",
+      "oneTime": true,
+      "baseGold": 180,
+      "baseMana": 4,
+      "effects": {},
+      "desc": "巨龍隨口透露的古代秘窟，一次性極高回報。",
+      "sprite_path": null
+    },
+    {
+      "id": "EXP_HOLY_PURGE",
+      "name": "【聖戰遠征】淨化高危魔窟",
+      "difficulty": 75,
+      "isMonster": true,
+      "churchCrusadeEligible": true,
+      "requireGene": { "piety": 40 },
+      "baseGold": 80,
+      "baseMana": 2,
+      "effects": { "holyPurgeCount": 1, "demon": -15, "demonThreat": 10 },
+      "desc": "聖輝教團主動淨化邊境魔窟，累計 3 次即可達成《永恆聖城》終局。",
+      "sprite_path": null
+    },
+    {
+      "id": "EXP_SIEGE_KING_FORT",
+      "name": "【終局決戰】聯手攻破王國邊境要塞",
+      "difficulty": 130,
+      "isMonster": false,
+      "churchCrusadeEligible": false,
+      "requireGene": { "demon": 60 },
+      "requireHeroRepelled": 1,
+      "demonAllyBonus": 45,
+      "baseGold": 0,
+      "baseMana": 0,
+      "effects": { "kingFortConquered": true },
+      "desc": "魔王聯軍助陣 (+45 戰力)，綠或黃燈攻破即達成《新任人間魔王》終局！",
+      "sprite_path": null
+    }
+  ]
+}

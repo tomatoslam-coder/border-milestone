@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 2,
+  "seasons": ["SPRING", "SUMMER", "AUTUMN", "WINTER"],
+  "seasonNames": {
+    "SPRING": "春",
+    "SUMMER": "夏",
+    "AUTUMN": "秋",
+    "WINTER": "冬"
+  },
+  "seasonFoodMultiplier": {
+    "SPRING": 1.0,
+    "SUMMER": 1.0,
+    "AUTUMN": 1.2,
+    "WINTER": 0.5
+  },
+  "grainPriceProbabilities": {
+    "SPRING": { "LOW": 0.45, "MID": 0.40, "HIGH": 0.15 },
+    "SUMMER": { "LOW": 0.45, "MID": 0.40, "HIGH": 0.15 },
+    "AUTUMN": { "LOW": 0.65, "MID": 0.30, "HIGH": 0.05 },
+    "WINTER": { "LOW": 0.15, "MID": 0.45, "HIGH": 0.40 }
+  },
+  "apPerSeason": 3,
+  "maxGeneGainPerSeason": 12,
+  "geneClamp": [-50, 100],
+  "dominantGenePriority": ["order", "piety", "commerce", "demon"],
+  "keepLevels": {
+    "1": { "name": "邊境木寨", "popCap": 50, "upgradeGold": 0, "upgradeMana": 0, "upkeep": 15, "siegePower": 15 },
+    "2": { "name": "石造要塞", "popCap": 120, "upgradeGold": 220, "upgradeMana": 0, "upkeep": 45, "siegePower": 30 },
+    "3": { "name": "雙環邊城", "popCap": 250, "upgradeGold": 420, "upgradeMana": 0, "upkeep": 95, "siegePower": 45 },
+    "4": { "name": "區域都城", "popCap": 450, "upgradeGold": 750, "upgradeMana": 8, "upkeep": 180, "siegePower": 60 }
+  },
+  "granaryLevels": {
+    "1": { "cap": 100, "upgradeGold": 0 },
+    "2": { "cap": 250, "upgradeGold": 90 },
+    "3": { "cap": 500, "upgradeGold": 90 }
+  },
+  "guardLevels": {
+    "1": { "name": "邊境衛隊", "upgradeGold": 0, "upkeep": 10, "securityBonus": 10, "siegePower": 12 },
+    "2": { "name": "精銳城衛", "upgradeGold": 80, "upkeep": 20, "securityBonus": 20, "siegePower": 24 },
+    "3": { "name": "鐵甲禁衛", "upgradeGold": 160, "upkeep": 35, "securityBonus": 30, "siegePower": 36 }
+  },
+  "tavernLevels": {
+    "0": { "upgradeGold": 0, "income": 0, "advPower": 0 },
+    "1": { "upgradeGold": 60, "income": 15, "advPower": 8 },
+    "2": { "upgradeGold": 120, "income": 30, "advPower": 16 },
+    "3": { "upgradeGold": 200, "income": 45, "advPower": 24 }
+  },
+  "arcaneLabLevels": {
+    "0": { "upgradeGold": 0, "upgradeMana": 0, "freePower": 0, "craftCost": 0, "craftShards": 0 },
+    "1": { "upgradeGold": 100, "upgradeMana": 2, "freePower": 10, "craftCost": 20, "craftShards": 1 },
+    "2": { "upgradeGold": 100, "upgradeMana": 2, "freePower": 20, "craftCost": 40, "craftShards": 2 }
+  },
+  "economy": {
+    "innerFoodPerPop": 1.0,
+    "outerFoodPerPop": 1.8,
+    "foodConsPerPop": 1.0,
+    "innerTaxPerPop": 1.0,
+    "outerTaxPerPop": 1.5,
+    "moatCommercePenalty": 0.1,
+    "kingRoadCommerceBonus": 0.15,
+    "moatSecuritySummer": 10,
+    "moatSecurityWinter": 5,
+    "moatSiegeSummer": 12,
+    "moatSiegeWinter": 6,
+    "annexPopCapBonus": 50,
+    "annexTaxBonus": 35,
+    "offlineMaxHours": 12,
+    "offlineHourlyGoldCap": 20,
+    "shardsPerCrystal": 3
+  },
+  "ecology": {
+    "demonNaturalCap": 55,
+    "neighborBaseIncome": 3,
+    "neighborWinterPenalty": 10,
+    "neighborBankruptThreshold": 20,
+    "neighborFallenSeasons": 3,
+    "neighborMeatshieldDuration": 2,
+    "futuresHighDrain": 40,
+    "futuresMidDrain": 10,
+    "intelAccuracy": 0.75,
+    "dragonGoldThreshold": 800,
+    "dragonGoldChance": 0.35
+  },
+  "siegeEmergencyBounties": [0, 50, 100, 150]
+}

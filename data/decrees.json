@@ -1,0 +1,218 @@
+{
+  "decrees": [
+    {
+      "id": "DEC_UPGRADE_KEEP",
+      "tab": "DOMESTIC",
+      "faction": "BASE",
+      "name": "擴建城堡城防",
+      "shortDesc": "提升城內人口上限與城防分，但維護費上升且收回城外將降糧盈餘。",
+      "repeatable": true,
+      "sprite_path": null
+    },
+    {
+      "id": "DEC_UPGRADE_GUARD",
+      "tab": "DOMESTIC",
+      "faction": "BASE",
+      "name": "擴編城主衛隊",
+      "shortDesc": "提升安全上限 (+10) 與守城戰力 (+12)，每季維護費提高。",
+      "repeatable": true,
+      "sprite_path": null
+    },
+    {
+      "id": "DEC_INFRA_MOAT_GRANARY",
+      "tab": "DOMESTIC",
+      "faction": "BASE",
+      "name": "興修基建（護城河／大糧倉）",
+      "shortDesc": "90 金二選一：開挖護城河或擴建糧倉容量。",
+      "repeatable": false,
+      "subChoices": [
+        { "id": "MOAT", "label": "開挖護城河 (90金｜防+10/冬+5，商旅-0.1且引魚人)" },
+        { "id": "GRANARY", "label": "擴建大糧倉 (90金｜容量 100→250→500)" }
+      ],
+      "sprite_path": null
+    },
+    {
+      "id": "DEC_TAVERN_FORGE",
+      "tab": "DOMESTIC",
+      "faction": "BASE",
+      "name": "興建／擴充酒館與鐵匠鋪",
+      "shortDesc": "提升冒險者消費 (+15/季) 與基礎戰力 (+8)；連 2 季無戰事易鬧事。",
+      "repeatable": true,
+      "sprite_path": null
+    },
+    {
+      "id": "DEC_ARCANE_LAB",
+      "tab": "DOMESTIC",
+      "faction": "BASE",
+      "name": "書齋與鍊金室／煉晶",
+      "shortDesc": "建造 (100金+2魔晶，上限Lv.2) 提供免費出征戰力；建成後可每季煉晶 1 次。",
+      "repeatable": false,
+      "subChoices": [
+        { "id": "BUILD_LAB", "label": "興建／升級書齋鍊金室 (100金+2魔晶｜出征+10戰力)" },
+        { "id": "CRAFT_SHARD", "label": "煉製魔晶碎片 (Lv.1: 20金→1碎 / Lv.2: 40金→2碎)" }
+      ],
+      "sprite_path": null
+    },
+    {
+      "id": "DEC_BREW_OR_EXPAND",
+      "tab": "DOMESTIC",
+      "faction": "BASE",
+      "name": "開墾畜牧／過剩釀酒",
+      "shortDesc": "20 金二選一：招流民開墾 (+15人) 或耗 30 糧釀酒換 +45 金。",
+      "repeatable": false,
+      "subChoices": [
+        { "id": "EXPAND", "label": "招攬流民開墾 (20金｜人口+15，易溢出城外養牛)" },
+        { "id": "BREW", "label": "過剩糧食釀酒 (20金+30糧｜換取 +45金，消化爆倉)" }
+      ],
+      "sprite_path": null
+    },
+    {
+      "id": "DEC_KING_IMMIGRANT",
+      "tab": "DIPLOMACY",
+      "faction": "ORDER",
+      "name": "王室移民召令",
+      "shortDesc": "30 金｜人口+20、安全+10、秩序+10；開啟 10% 王國基礎稅。",
+      "costGold": 30,
+      "gene": { "order": 10 },
+      "repeatable": false,
+      "sprite_path": null
+    },
+    {
+      "id": "DEC_KING_TRIBUTE",
+      "tab": "DIPLOMACY",
+      "faction": "ORDER",
+      "name": "邊境軍糧協防",
+      "shortDesc": "40 糧｜秩序+12，儲備 1 次免費正規軍援（守城 +40 戰力）。",
+      "costFood": 40,
+      "gene": { "order": 12 },
+      "repeatable": false,
+      "sprite_path": null
+    },
+    {
+      "id": "DEC_KING_ROAD",
+      "tab": "DIPLOMACY",
+      "faction": "ORDER",
+      "name": "鋪設王室官道",
+      "shortDesc": "100 金｜永久商旅係數 +0.15，秩序+12（僅限建造 1 次）。",
+      "costGold": 100,
+      "gene": { "order": 12 },
+      "repeatable": false,
+      "sprite_path": null
+    },
+    {
+      "id": "DEC_CHURCH_BLESS",
+      "tab": "DIPLOMACY",
+      "faction": "PIETY",
+      "name": "聖輝農田祈福",
+      "shortDesc": "25 金｜當季免天災、冬糧升至 80%、史萊姆-15、虔誠+10；僅當季扣 10% 什一稅。",
+      "costGold": 25,
+      "gene": { "piety": 10 },
+      "repeatable": false,
+      "sprite_path": null
+    },
+    {
+      "id": "DEC_CHURCH_CRUSADE",
+      "tab": "EXPEDITION",
+      "faction": "PIETY",
+      "name": "聖殿免費清剿",
+      "shortDesc": "0 金｜免費發動 1 次出征（等效 50 金懸賞＋聖職×1.25），虔誠+12、魔族-10、魔王威脅+12。",
+      "costGold": 0,
+      "gene": { "piety": 12, "demon": -10 },
+      "repeatable": false,
+      "sprite_path": null
+    },
+    {
+      "id": "DEC_CHURCH_INQUISIT",
+      "tab": "DIPLOMACY",
+      "faction": "PIETY",
+      "name": "淨化異端與黑市",
+      "shortDesc": "15 金｜安全+15、虔誠+12、商會-15（清除盜賊摩擦）。",
+      "costGold": 15,
+      "gene": { "piety": 12, "commerce": -15 },
+      "repeatable": false,
+      "sprite_path": null
+    },
+    {
+      "id": "DEC_MERCH_INTEL",
+      "tab": "DIPLOMACY",
+      "faction": "COMMERCE",
+      "name": "設立暗巷情報網",
+      "shortDesc": "50 金｜商會+12；以 75% 準確率預告下季糧價，並解鎖誤導勇者。",
+      "costGold": 50,
+      "gene": { "commerce": 12 },
+      "repeatable": false,
+      "sprite_path": null
+    },
+    {
+      "id": "DEC_MERCH_FUTURES",
+      "tab": "DIPLOMACY",
+      "faction": "COMMERCE",
+      "name": "簽訂糧食期貨",
+      "shortDesc": "押注 100 金（冷卻 1 季）指定鄰居 A/B；下季糧貴獲利+70並抽鄰居-40，糧平爆倉虧-70。",
+      "costGold": 100,
+      "gene": { "commerce": 10 },
+      "repeatable": false,
+      "targetNeighbor": true,
+      "sprite_path": null
+    },
+    {
+      "id": "DEC_MERCH_BRIBE",
+      "tab": "DIPLOMACY",
+      "faction": "COMMERCE",
+      "name": "重金封口／緊急拆借",
+      "shortDesc": "二選一：80 金平息敵對封鎖或破門令；或借入 +100 金（2 季還 125，未還清禁滾債）。",
+      "gene": { "commerce": 8 },
+      "repeatable": false,
+      "subChoices": [
+        { "id": "BRIBE", "label": "重金封口 (80金｜暫緩王國/教團敵對懲罰)" },
+        { "id": "LOAN", "label": "緊急拆借 (0金｜立即+100金，2季內須還125金)" }
+      ],
+      "sprite_path": null
+    },
+    {
+      "id": "DEC_ANNEX_NEIGHBOR",
+      "tab": "DIPLOMACY",
+      "faction": "COMMERCE",
+      "name": "金融吞併破產鄰地",
+      "shortDesc": "150 金（需商會≥40 且目標破產未淪陷）｜城容+50、每季稅+35，《黃金無冕王》核心。",
+      "costGold": 150,
+      "repeatable": false,
+      "targetNeighbor": true,
+      "sprite_path": null
+    },
+    {
+      "id": "DEC_DEMON_SMUGGLE",
+      "tab": "DIPLOMACY",
+      "faction": "DEMON",
+      "name": "暗道糧食換魔晶",
+      "shortDesc": "45 糧｜立即換取 +3 魔晶、魔王敵意-10、魔族+12（有風險扣秩序-10）。",
+      "costFood": 45,
+      "gene": { "demon": 12 },
+      "repeatable": false,
+      "sprite_path": null
+    },
+    {
+      "id": "DEC_DEMON_RAID",
+      "tab": "DIPLOMACY",
+      "faction": "DEMON",
+      "name": "劫掠鄰地人畜",
+      "shortDesc": "20 金｜指定鄰居 A/B 掠奪 +20 奴隸人口與 +35 糧食（鄰居-25、魔族+12、秩序-20）。",
+      "costGold": 20,
+      "gene": { "demon": 12, "order": -20 },
+      "repeatable": false,
+      "targetNeighbor": true,
+      "sprite_path": null
+    },
+    {
+      "id": "DEC_DEMON_GOLEM",
+      "tab": "DIPLOMACY",
+      "faction": "DEMON",
+      "name": "魔晶魔像工坊",
+      "shortDesc": "4 魔晶（上限 1 座）｜每季耗 1 魔晶換 +25 金 / +15 糧免糧耗產能，魔族+12。",
+      "costMana": 4,
+      "gene": { "demon": 12 },
+      "repeatable": false,
+      "sprite_path": null
+    }
+  ]
+}
