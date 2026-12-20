@@ -42,7 +42,12 @@ border-milestone/
 
 ## 二、`tests/verify_core.gd` 自動化驗收結果
 
-執行指令：`godot --headless --path . --script tests/verify_core.gd` → **Exit Code `0`（ALL TESTS PASSED，0 failures）**
+執行指令（新 clone 須先執行 `--import`）：
+```bash
+godot --headless --path . --import
+godot --headless --path . --script tests/verify_core.gd
+```
+結果：**Exit Code `0`（ALL TESTS PASSED，0 failures）**
 
 | 測試項目 | 驗收結果 | 實測關鍵數據 |
 | :--- | :---: | :--- |
@@ -71,3 +76,11 @@ border-milestone/
 1. **中文字型嵌入**：目前白盒階段使用 Godot 內建 `ThemeDB.fallback_font`，於實機 Android / iOS 打包前建議放入開源繁體字型（如 `NotoSansTC-Medium.ttf`）於 `res://assets/fonts/` 並設為全域預設 Theme 字型，避免部分手機缺少中文字形顯示方框。
 2. **觸控縮放與拖曳手勢**：`TerritoryDiorama` 已預留 `2:1` 等角繪製管線，下輪可補上雙指縮放（Pinch-to-Zoom）與單指平移邊界限制。
 3. **高清 RO 2.5D 貼圖換皮**：可依 `docs/06_master_asset_checklist.md` 與已鎖定之 `art/benchmarks/ro_priest_sprite_benchmark.jpg` 批次產圖，直接填入 `TerritoryDiorama.sprite_registry` 與 `data/*.json` 之 `sprite_path` 完成無縫換皮。
+
+---
+
+## 五、Step 1 Modal 修復（全畫面 Offset 歸零＋截圖驗收）
+
+* **根源**：4 個 Modal 與背景 `ColorRect` 誤用 `set_anchors_preset(Control.PRESET_FULL_RECT)`（預設 `keep_offsets = true` 保留 `(0, 0)` 初始尺寸），導致彈窗縮於左上角且壓縮正文。
+* **修改檔案**：`ui/event_and_brief_modal.gd`、`ui/bottom_sheet_modal.gd`、`ui/expedition_viewer.gd`、`ui/siege_modal.gd`，以及 `ui/main_controller.gd`（同類全畫面寫法統一改為 `set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)`）。`core/`、`data/`、`docs/00–08` 零改動。
+* **驗證證據**：9 張 `720×1280` 實機截圖與完整驗收報告已存入 `docs/verification/step1-modal-fix/`（詳見 `docs/verification/step1-modal-fix/REPORT.md`）；`tests/verify_core.gd` 重跑 Exit Code `0`（ALL TESTS PASSED）。

@@ -26,7 +26,7 @@ var _pending_settle: Dictionary = {}
 var _pending_extra_note: String = ""
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	data = DataLoader.new()
 	data.load_all("res://data/")
 	var rng := RandomNumberGenerator.new()
@@ -50,7 +50,7 @@ func _ready() -> void:
 
 func _build_layout() -> void:
 	var root_vbox := VBoxContainer.new()
-	root_vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root_vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root_vbox.add_theme_constant_override("separation", 0)
 	add_child(root_vbox)
 
@@ -80,7 +80,7 @@ func _build_layout() -> void:
 	root_vbox.add_child(stage_holder)
 
 	_diorama = TerritoryDiorama.new()
-	_diorama.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_diorama.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_diorama.milestone_clicked.connect(func(): _brief_modal.show_milestone_panel(state, data.config))
 	stage_holder.add_child(_diorama)
 
