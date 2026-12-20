@@ -75,7 +75,7 @@ godot --headless --path . --script tests/verify_core.gd
 
 1. **中文字型嵌入**：目前白盒階段使用 Godot 內建 `ThemeDB.fallback_font`，於實機 Android / iOS 打包前建議放入開源繁體字型（如 `NotoSansTC-Medium.ttf`）於 `res://assets/fonts/` 並設為全域預設 Theme 字型，避免部分手機缺少中文字形顯示方框。
 2. **觸控縮放與拖曳手勢**：`TerritoryDiorama` 已預留 `2:1` 等角繪製管線，下輪可補上雙指縮放（Pinch-to-Zoom）與單指平移邊界限制。
-3. **高清 RO 2.5D 貼圖換皮**：可依 `docs/06_master_asset_checklist.md` 與已鎖定之 `art/benchmarks/ro_priest_sprite_benchmark.jpg` 批次產圖，直接填入 `TerritoryDiorama.sprite_registry` 與 `data/*.json` 之 `sprite_path` 完成無縫換皮。
+3. **高清 RO 2.5D 貼圖換皮**：Step 2 已將 10 個核心槽位（`ground_island`, `keep_lv1`, `keep_lv2`, `milestone_wood`, `granary`, `tavern`, `arcane_lab` 與 3 位幕僚頭像）接線至 `art/sprites/*.png` 並以純幾何 placeholder PNG 驗證載入與白盒降級通道；待正式美術依 `docs/06_master_asset_checklist.md` 與 `art/benchmarks/ro_priest_sprite_benchmark.jpg` 產圖覆蓋並經實機驗收後，再宣告正式換皮完成（Lv.3/Lv.4 城堡與路線地標槽位待後續批次擴充）。
 
 ---
 
@@ -84,3 +84,16 @@ godot --headless --path . --script tests/verify_core.gd
 * **根源**：4 個 Modal 與背景 `ColorRect` 誤用 `set_anchors_preset(Control.PRESET_FULL_RECT)`（預設 `keep_offsets = true` 保留 `(0, 0)` 初始尺寸），導致彈窗縮於左上角且壓縮正文。
 * **修改檔案**：`ui/event_and_brief_modal.gd`、`ui/bottom_sheet_modal.gd`、`ui/expedition_viewer.gd`、`ui/siege_modal.gd`，以及 `ui/main_controller.gd`（同類全畫面寫法統一改為 `set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)`）。`core/`、`data/`、`docs/00–08` 零改動。
 * **驗證證據**：9 張 `720×1280` 實機截圖與完整驗收報告已存入 `docs/verification/step1-modal-fix/`（詳見 `docs/verification/step1-modal-fix/REPORT.md`）；`tests/verify_core.gd` 重跑 Exit Code `0`（ALL TESTS PASSED）。
+
+---
+
+## 六、Step 2 全系統接線補完（素材通道／Config 單一來源／開新局／Core 清剿／狀態與 Toast）
+
+* **完成範圍（A～E）**：
+  * **A. 素材換皮通道**：於 `world_25d/territory_diorama.gd` 與 `ui/event_and_brief_modal.gd` 接通 10 個 key（`art/sprites/*.png` 純幾何 placeholder），缺圖安全降級回幾何白盒且零報錯；`ground_island` 依季節套用 `modulate`。因 `.gitignore` 忽略 `*.import`，**新 clone 或替換 PNG 後須先執行 `godot --headless --path . --import`**（或用編輯器開啟一次）方可匯入貼圖。
+  * **B. config 數值單一來源**：`core/turn_engine.gd` 與 `core/combat_resolver.gd` 改由 `data/config.json` 讀取 `economy.*`、`guardLevels`、`tavernLevels`；數值零變動，`tests/verify_core.gd` 改前改後結果 100% 逐項一致（Exit Code `0`）。
+  * **C. 手動開新局／刪檔入口**：右上角新增 `☰ 選單` → 系統選單 → 二段確認刪檔重置流程，正式接線 `SaveManager.has_save()` 與 `delete_save()`。
+  * **D. 聖殿免費清剿邏輯搬入 `core/`**：新增 `TurnEngine.execute_expedition()` 統一承接 `DEC_CHURCH_CRUSADE` 狀態修改與檢核，`ui/main_controller.gd` 不再硬寫核心數值。
+  * **E. 狀態可見＋Toast 回饋＋清 Step 1 遺留**：補齊 5 項左上高對比徽章、邊境圖冷卻查閱、政令／出征／事件執行回饋 Toast，並修正 Modal 按鈕拉伸與 `ExpeditionViewer` 標籤擠壓。
+* **驗證證據**：10 張 `720×1280` 實機截圖（含 placeholder 載入、白盒安全降級、Lv.2、日報頭像、系統選單／開新局確認、執行 Toast、5 徽章、邊境冷卻、出征觀察窗）與完整報告已存入 `docs/verification/step2-combined-wiring/REPORT.md`。`docs/00–08`、`data/*.json`、`.gitignore` 零改動。
+

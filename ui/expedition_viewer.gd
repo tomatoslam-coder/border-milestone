@@ -92,16 +92,16 @@ func _draw_battle() -> void:
 	var font := ThemeDB.fallback_font
 	var prog: float = clampf(_timer / _duration, 0.0, 1.0)
 	var light: String = _res.get("light", "GREEN")
-	var party_x: float = lerpf(110.0, 320.0 if light != "RED" else 160.0, min(1.0, prog * 1.4))
+	var party_x: float = lerpf(145.0, 330.0 if light != "RED" else 185.0, min(1.0, prog * 1.4))
 	var bob: float = abs(sin(_timer * 10.0)) * 8.0
 
-	# Front / Mid / Back RO Chibi Greybox Party
-	var roles := [["後衛法師", Color(0.85, 0.30, 0.28), -90], ["中衛盜賊", Color(0.88, 0.72, 0.22), -45], ["前衛騎士", Color(0.32, 0.62, 0.92), 0]]
+	# Front / Mid / Back RO Chibi Greybox Party (widened spacing for clean Chinese labels)
+	var roles := [["後衛法師", Color(0.85, 0.30, 0.28), -120], ["中衛盜賊", Color(0.88, 0.72, 0.22), -60], ["前衛騎士", Color(0.32, 0.62, 0.92), 0]]
 	for r in roles:
 		var rx: float = party_x + float(r[2])
 		var ry: float = sz.y - 84.0 - bob
 		_canvas.draw_rect(Rect2(rx - 16, ry, 32, 40), r[1])
-		_canvas.draw_string(font, Vector2(rx - 24, ry - 6), r[0], HORIZONTAL_ALIGNMENT_CENTER, -1, 11, Color(1, 1, 1))
+		_canvas.draw_string(font, Vector2(rx - 22, ry - 6), r[0], HORIZONTAL_ALIGNMENT_CENTER, -1, 11, Color(1, 1, 1))
 
 	# Monsters on right
 	var mon_alpha: float = 1.0 if (light == "RED" or prog < 0.65) else max(0.0, 1.0 - (prog - 0.65) * 3.0)

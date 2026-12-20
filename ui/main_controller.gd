@@ -10,6 +10,9 @@ var state: GameState
 var _hud_lbl: Label
 var _badge_box: VBoxContainer
 var _diorama: TerritoryDiorama
+var _toast_panel: PanelContainer
+var _toast_lbl: Label
+var _toast_timer: float = 0.0
 var _ap_lbl: Label
 var _list_box: VBoxContainer
 var _sub_faction_row: HBoxContainer
@@ -36,17 +39,24 @@ func _ready() -> void:
 
 	_build_layout()
 
-	var loaded := save_mgr.load_state()
-	if loaded != null and loaded.game_over_reason == "":
-		state = loaded
-		var off := save_mgr.compute_and_apply_offline_bonus(state, data.config)
-		_refresh_all()
-		if int(off["hours"]) > 0:
-			_brief_modal.show_offline_brief(off)
-	else:
-		state = GameState.new()
-		_refresh_all()
-		_brief_modal.show_prologue()
+	if save_mgr.has_save():
+		var loaded := save_mgr.load_state()
+		if loaded != null and loaded.game_over_reason == "":
+			state = loaded
+			var off := save_mgr.compute_and_apply_offline_bonus(state, data.config)
+			_refresh_all()
+			if int(off["hours"]) > 0:
+				_brief_modal.show_offline_brief(off)
+			return
+	state = GameState.new()
+	_refresh_all()
+	_brief_modal.show_prologue()
+
+func _process(delta: float) -> void:
+	if _toast_timer > 0.0:
+		_toast_timer -= delta
+		if _toast_timer <= 0.0 and _toast_panel != null:
+			_toast_panel.visible = false
 
 func _build_layout() -> void:
 	var root_vbox := VBoxContainer.new()
@@ -90,7 +100,7 @@ func _build_layout() -> void:
 	_badge_box.add_theme_constant_override("separation", 4)
 	stage_holder.add_child(_badge_box)
 
-	# Top-right Border Map button + Milestone shortcut
+	# Top-right Border Map, Milestone & System Menu buttons
 	var tr_box := VBoxContainer.new()
 	tr_box.anchor_left = 1.0
 	tr_box.anchor_right = 1.0
@@ -111,6 +121,30 @@ func _build_layout() -> void:
 	ms_btn.custom_minimum_size = Vector2(120, 38)
 	ms_btn.pressed.connect(func(): _brief_modal.show_milestone_panel(state, data.config))
 	tr_box.add_child(ms_btn)
+
+	var menu_btn := Button.new()
+	menu_btn.text = "☰ 選單"
+	menu_btn.custom_minimum_size = Vector2(120, 34)
+	menu_btn.pressed.connect(func(): _brief_modal.show_system_menu(save_mgr.has_save()))
+	tr_box.add_child(menu_btn)
+
+	# Bottom-of-stage execution feedback toast (non-blocking)
+	_toast_panel = PanelContainer.new()
+	_toast_panel.visible = false
+	_toast_panel.anchor_left = 0.03
+	_toast_panel.anchor_right = 0.97
+	_toast_panel.anchor_top = 1.0
+	_toast_panel.anchor_bottom = 1.0
+	_toast_panel.offset_top = -54
+	_toast_panel.offset_bottom = -8
+	_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast_lbl = Label.new()
+	_toast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_toast_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast_lbl.add_theme_font_size_override("font_size", 14)
+	_toast_lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
+	_toast_panel.add_child(_toast_lbl)
+	stage_holder.add_child(_toast_panel)
 
 	# 3. Bottom Thumb Drawer
 	var drawer := PanelContainer.new()
@@ -205,13 +239,32 @@ func _build_layout() -> void:
 		save_mgr.save_state(state)
 		_refresh_all()
 	)
-	_brief_modal.restart_selected.connect(func():
-		save_mgr.delete_save()
-		state = GameState.new()
-		_refresh_all()
-		_brief_modal.show_prologue()
-	)
+	_brief_modal.restart_selected.connect(_reset_new_game)
+	_brief_modal.new_game_confirmed.connect(_reset_new_game)
 	add_child(_brief_modal)
+
+func _reset_new_game() -> void:
+	save_mgr.delete_save()
+	state = GameState.new()
+	_toast_panel.visible = false
+	_toast_timer = 0.0
+	_refresh_all()
+	_brief_modal.show_prologue()
+
+func _show_toast(msg: String, is_error: bool = false) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.68, 0.16, 0.16, 0.95) if is_error else Color(0.14, 0.42, 0.24, 0.95)
+	sb.border_color = Color(1.0, 0.55, 0.50) if is_error else Color(0.55, 0.92, 0.65)
+	sb.border_width_left = 2; sb.border_width_right = 2
+	sb.border_width_top = 2; sb.border_width_bottom = 2
+	sb.corner_radius_top_left = 8; sb.corner_radius_top_right = 8
+	sb.corner_radius_bottom_left = 8; sb.corner_radius_bottom_right = 8
+	sb.content_margin_left = 12; sb.content_margin_right = 12
+	sb.content_margin_top = 6; sb.content_margin_bottom = 6
+	_toast_panel.add_theme_stylebox_override("panel", sb)
+	_toast_lbl.text = ("✕ " if is_error else "✓ ") + msg
+	_toast_panel.visible = true
+	_toast_timer = 3.5
 
 func _refresh_all() -> void:
 	var s_name: String = data.config["seasonNames"][state.season]
@@ -235,9 +288,10 @@ func _refresh_all() -> void:
 
 func _rebuild_badges() -> void:
 	for c in _badge_box.get_children():
+		_badge_box.remove_child(c)
 		c.queue_free()
 	if state.merchant_loan_due_in > 0:
-		_add_badge("🏦 商會借款：剩 %d 季還 125 金" % state.merchant_loan_due_in, Color(0.85, 0.35, 0.25))
+		_add_badge("🏦 商會借款：剩 %d 季還 125 金" % state.merchant_loan_due_in, Color(0.75, 0.24, 0.18))
 	if state.active_futures != null or state.next_grain_price_hint != "":
 		var ft := ""
 		if state.active_futures != null:
@@ -245,20 +299,33 @@ func _rebuild_badges() -> void:
 		if state.next_grain_price_hint != "":
 			var hm := { "LOW": "平", "MID": "常", "HIGH": "貴" }
 			ft += "情報(75%%):下季糧%s" % hm.get(state.next_grain_price_hint, "")
-		_add_badge(ft, Color(0.75, 0.58, 0.18))
+		_add_badge(ft, Color(0.62, 0.44, 0.10))
+	if state.futures_cooldown > 0:
+		_add_badge("⏳ 期貨冷卻中（餘 %d 季）" % state.futures_cooldown, Color(0.45, 0.36, 0.18))
+	if state.king_tax_active:
+		_add_badge("👑 王國軍稅生效中（10%稅）", Color(0.20, 0.38, 0.68))
+	if state.church_tithe_active:
+		_add_badge("✝ 教團什一生效中（本季10%）", Color(0.58, 0.48, 0.16))
+	if state.church_blessing_blocked:
+		_add_badge("🚫 破門令：本季禁用教團祈福", Color(0.68, 0.16, 0.24))
+	if state.has_golem_workshop:
+		_add_badge("⚙ 魔像工坊運作中（每季耗1魔晶）", Color(0.46, 0.20, 0.62))
 	if state.adv_injured_next_season:
-		_add_badge("🩹 冒險者負傷（本季戰力減半）", Color(0.82, 0.32, 0.32))
+		_add_badge("🩹 冒險者負傷（本季戰力減半）", Color(0.74, 0.20, 0.22))
 	if state.dragon_state == "VAULT":
-		_add_badge("🐉 巨龍睡銀庫（餘 %d 季）" % state.dragon_effect_turns, Color(0.78, 0.28, 0.22))
+		_add_badge("🐉 巨龍睡銀庫（餘 %d 季）" % state.dragon_effect_turns, Color(0.70, 0.22, 0.18))
 	elif state.dragon_state == "HILL":
-		_add_badge("🐉 山頂龍威庇護（餘 %d 季）" % state.dragon_effect_turns, Color(0.78, 0.45, 0.20))
+		_add_badge("🐉 山頂龍威庇護（餘 %d 季）" % state.dragon_effect_turns, Color(0.70, 0.38, 0.14))
 	elif state.dragon_warmed_winters > 0:
-		_add_badge("🔥 龍息暖冬（餘 %d 冬）" % state.dragon_warmed_winters, Color(0.85, 0.45, 0.18))
+		_add_badge("🔥 龍息暖冬（餘 %d 冬）" % state.dragon_warmed_winters, Color(0.76, 0.38, 0.12))
 
 func _add_badge(txt: String, col: Color) -> void:
 	var pc := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(col.r, col.g, col.b, 0.85)
+	sb.bg_color = Color(col.r, col.g, col.b, 0.94)
+	sb.border_color = Color(1.0, 1.0, 1.0, 0.28)
+	sb.border_width_left = 1; sb.border_width_right = 1
+	sb.border_width_top = 1; sb.border_width_bottom = 1
 	sb.corner_radius_top_left = 6; sb.corner_radius_top_right = 6
 	sb.corner_radius_bottom_left = 6; sb.corner_radius_bottom_right = 6
 	sb.content_margin_left = 8; sb.content_margin_right = 8
@@ -267,6 +334,7 @@ func _add_badge(txt: String, col: Color) -> void:
 	var l := Label.new()
 	l.text = txt
 	l.add_theme_font_size_override("font_size", 12)
+	l.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
 	pc.add_child(l)
 	_badge_box.add_child(pc)
 
@@ -320,24 +388,31 @@ func _add_decree_btn(dec: Dictionary) -> void:
 	_list_box.add_child(b)
 
 func _on_decree_confirmed(decree_id: String, sub_choice: String, target_neighbor: String) -> void:
+	var prev_gold: int = state.gold
+	var prev_food: int = state.food
+	var prev_pop: int = state.pop
+	var prev_sec: int = state.security
+	var prev_mana: int = state.mana_crystal
 	var res := engine.execute_decree(state, decree_id, sub_choice, target_neighbor)
 	if bool(res["ok"]):
 		save_mgr.save_state(state)
 		_refresh_all()
+		var deltas: Array = []
+		if state.gold != prev_gold: deltas.append("金%+d" % (state.gold - prev_gold))
+		if state.food != prev_food: deltas.append("糧%+d" % (state.food - prev_food))
+		if state.pop != prev_pop: deltas.append("人%+d" % (state.pop - prev_pop))
+		if state.security != prev_sec: deltas.append("安%+d" % (state.security - prev_sec))
+		if state.mana_crystal != prev_mana: deltas.append("魔%+d" % (state.mana_crystal - prev_mana))
+		var d_str: String = ("（%s）" % " ".join(deltas)) if not deltas.is_empty() else ""
+		_show_toast("%s %s" % [String(res.get("msg", "政令已執行")), d_str], false)
+	else:
+		_show_toast("政令執行失敗：%s" % String(res.get("reason", "條件不足")), true)
 
 func _on_expedition_confirmed(target_id: String, bounty_face: int, supply_id: String, is_free_crusade: bool) -> void:
-	if state.ap_remaining <= 0:
+	var res := engine.execute_expedition(state, target_id, bounty_face, supply_id, is_free_crusade, false)
+	if not bool(res.get("ok", false)):
+		_show_toast("出征失敗：%s" % String(res.get("reason", "條件不足")), true)
 		return
-	var prev := engine.combat.preview_expedition(state, target_id, bounty_face, supply_id, is_free_crusade)
-	state.ap_remaining -= 1
-	state.gold -= int(prev["goldCost"])
-	state.mana_crystal -= int(prev["manaCost"])
-	if is_free_crusade:
-		state.season_used_decrees.append("DEC_CHURCH_CRUSADE")
-		state.add_gene("piety", 12, data.config)
-		state.add_gene("demon", -10, data.config)
-		state.demon_threat = clampi(state.demon_threat + 12, 0, 100)
-	var res := engine.combat.resolve_expedition(state, target_id, bounty_face, supply_id, is_free_crusade, false)
 	save_mgr.save_state(state)
 	_refresh_all()
 	_exp_viewer.play_expedition(res)
@@ -368,6 +443,10 @@ func _on_siege_launched(siege_id: String, use_king_aid: bool, emergency_bounty: 
 
 func _on_event_choice(event_id: String, choice_id: String) -> void:
 	var eres := engine.events.apply_event_choice(state, engine.combat, event_id, choice_id)
+	if not bool(eres.get("ok", false)):
+		_show_toast("事件選項失敗：%s" % String(eres.get("msg", "條件不足")), true)
+		_brief_modal.show_event(state, data.events[event_id])
+		return
 	_pending_extra_note = String(eres.get("msg", ""))
 	save_mgr.save_state(state)
 	_refresh_all()

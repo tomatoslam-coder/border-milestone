@@ -281,6 +281,43 @@ func execute_decree(state: GameState, decree_id: String, sub_choice: String = ""
 
 	return { "ok": true, "msg": msg }
 
+# Unified expedition execution in core (handles DEC_CHURCH_CRUSADE without UI hardcoding)
+func execute_expedition(state: GameState, target_id: String, bounty_face: int, supply_id: String, is_free_crusade: bool = false, deterministic_loot: bool = false) -> Dictionary:
+	if state.ap_remaining <= 0:
+		return { "ok": false, "reason": "本季政令點數已耗盡。" }
+	if not data.expeditions_by_id.has(target_id):
+		return { "ok": false, "reason": "未知出征目標。" }
+	if is_free_crusade:
+		if state.season_used_decrees.has("DEC_CHURCH_CRUSADE"):
+			return { "ok": false, "reason": "聖殿免費清剿單季僅限執行 1 次。" }
+		var tgt: Dictionary = data.expeditions_by_id[target_id]
+		if not bool(tgt.get("churchCrusadeEligible", false)):
+			return { "ok": false, "reason": "此目標不適用聖殿免費清剿。" }
+
+	var prev: Dictionary = combat.preview_expedition(state, target_id, bounty_face, supply_id, is_free_crusade)
+	var gold_cost: int = int(prev["goldCost"])
+	var mana_cost: int = int(prev["manaCost"])
+	if state.get_available_gold() < gold_cost:
+		return { "ok": false, "reason": "可用金幣不足（需 %d）。" % gold_cost }
+	if state.mana_crystal < mana_cost:
+		return { "ok": false, "reason": "魔晶不足（需 %d）。" % mana_cost }
+
+	state.ap_remaining -= 1
+	state.gold -= gold_cost
+	state.mana_crystal -= mana_cost
+
+	if is_free_crusade:
+		state.season_used_decrees.append("DEC_CHURCH_CRUSADE")
+		var crusade_dec: Dictionary = data.decrees_by_id.get("DEC_CHURCH_CRUSADE", {})
+		var gene_map: Dictionary = crusade_dec.get("gene", { "piety": 12, "demon": -10 })
+		for gk in gene_map.keys():
+			state.add_gene(String(gk), int(gene_map[gk]), data.config)
+		state.demon_threat = clampi(state.demon_threat + 12, 0, 100)
+
+	var res: Dictionary = combat.resolve_expedition(state, target_id, bounty_face, supply_id, is_free_crusade, deterministic_loot)
+	res["ok"] = true
+	return res
+
 # 3-second mental math preview with 6 warning badges (07 section 三)
 func preview_decree_warnings(state: GameState, decree_id: String, sub_choice: String = "", target_neighbor: String = "A") -> Dictionary:
 	var sim: GameState = state.clone_state()
@@ -293,16 +330,21 @@ func preview_decree_warnings(state: GameState, decree_id: String, sub_choice: St
 	if outer_after > state.get_outer_pop(data.config):
 		warnings.append("⚠️ 將有 %d 人溢出城外養牛（哥布林壓力加速）" % outer_after)
 
+	var econ: Dictionary = data.config["economy"]
+	var inner_food_rate: float = float(econ["innerFoodPerPop"])
+	var outer_food_rate: float = float(econ["outerFoodPerPop"])
+	var food_cons_rate: float = float(econ["foodConsPerPop"])
+
 	var smult: float = 0.8 if (sim.season == "WINTER" and sim.church_tithe_active) else float(data.config["seasonFoodMultiplier"][sim.season])
 	if sim.season == "WINTER" and sim.dragon_warmed_winters > 0:
 		smult = 1.0
-	var est_fp: int = int(floor((float(sim.get_inner_pop(data.config)) * 1.0 + float(outer_after) * 1.8) * smult))
-	var est_food_end: int = sim.food + est_fp - sim.pop
+	var est_fp: int = int(floor((float(sim.get_inner_pop(data.config)) * inner_food_rate + float(outer_after) * outer_food_rate) * smult))
+	var est_food_end: int = sim.food + est_fp - int(floor(float(sim.pop) * food_cons_rate))
 	if est_food_end > sim.get_granary_cap(data.config):
 		warnings.append("🌾 本季預計糧食爆倉（哥布林+15 / 魔王+10）")
 	if get_next_season_name(sim.season) == "WINTER":
-		var win_fp: int = int(floor((float(sim.get_inner_pop(data.config)) * 1.0 + float(outer_after) * 1.8) * 0.5))
-		var next_win_food: int = min(sim.get_granary_cap(data.config), max(0, est_food_end)) + win_fp - sim.pop
+		var win_fp: int = int(floor((float(sim.get_inner_pop(data.config)) * inner_food_rate + float(outer_after) * outer_food_rate) * 0.5))
+		var next_win_food: int = min(sim.get_granary_cap(data.config), max(0, est_food_end)) + win_fp - int(floor(float(sim.pop) * food_cons_rate))
 		if next_win_food < 0:
 			warnings.append("❄️ 下季寒冬預計缺糧 %d，恐爆發飢荒" % abs(next_win_food))
 	if sim.gold > sim.security * 5:
@@ -328,13 +370,14 @@ func preview_decree_warnings(state: GameState, decree_id: String, sub_choice: St
 
 # Strict 02c Step 1 -> Step 10 End-of-Season Settlement
 func end_season(state: GameState, forced_grain_price: String = "") -> Dictionary:
+	var econ: Dictionary = data.config["economy"]
 	# Step 1: Start-of-season snapshot
 	var sec_snap: int = state.season_start_security
 	var sc: float = 1.3 if sec_snap >= 70 else (1.0 if sec_snap >= 30 else 0.5)
 	if state.has_moat:
-		sc -= float(data.config["economy"]["moatCommercePenalty"])
+		sc -= float(econ["moatCommercePenalty"])
 	if state.has_king_road:
-		sc += float(data.config["economy"]["kingRoadCommerceBonus"])
+		sc += float(econ["kingRoadCommerceBonus"])
 
 	# Step 3: Settle due futures & merchant loan
 	var futures_log: String = ""
@@ -379,8 +422,8 @@ func end_season(state: GameState, forced_grain_price: String = "") -> Dictionary
 		elif state.church_tithe_active:
 			smult = 0.8
 	var golem_active: bool = state.has_golem_workshop and state.mana_crystal >= 1
-	var food_prod: int = int(floor((float(inn) * 1.0 + float(out) * 1.8) * smult)) + (15 if golem_active else 0)
-	var food_cons: int = state.pop
+	var food_prod: int = int(floor((float(inn) * float(econ["innerFoodPerPop"]) + float(out) * float(econ["outerFoodPerPop"])) * smult)) + (15 if golem_active else 0)
+	var food_cons: int = int(floor(float(state.pop) * float(econ["foodConsPerPop"])))
 	var dragon_cow_tax: int = 15 if state.dragon_state == "HILL" else 0
 	var f_raw: int = state.food + food_prod - food_cons - dragon_cow_tax
 	var gran_cap: int = state.get_granary_cap(data.config)
@@ -394,12 +437,12 @@ func end_season(state: GameState, forced_grain_price: String = "") -> Dictionary
 		state.food = min(gran_cap, f_raw)
 
 	# Step 5: Tax, tavern, golem, king tax, single-season church tithe, upkeep
-	var base_tax: int = int(floor((float(inn) * 1.0 + float(out) * 1.5) * sc))
+	var base_tax: int = int(floor((float(inn) * float(econ["innerTaxPerPop"]) + float(out) * float(econ["outerTaxPerPop"])) * sc))
 	var k_tax: int = int(floor(float(base_tax) * 0.1)) if state.king_tax_active else 0
 	var p_tax: int = int(floor(float(base_tax) * 0.1)) if state.church_tithe_active else 0
 	state.church_tithe_active = false # Single-season only!
 	var adv_inc: int = int(data.config["tavernLevels"][str(state.tavern_lv)]["income"])
-	var annex_inc: int = state.annexed_neighbors * int(data.config["economy"]["annexTaxBonus"])
+	var annex_inc: int = state.annexed_neighbors * int(econ["annexTaxBonus"])
 	var golem_inc: int = 0
 	if golem_active:
 		state.mana_crystal -= 1
@@ -413,8 +456,9 @@ func end_season(state: GameState, forced_grain_price: String = "") -> Dictionary
 	var moat_sec: int = 0
 	if state.has_moat:
 		var frozen: bool = (state.season == "WINTER" and state.dragon_warmed_winters <= 0)
-		moat_sec = int(data.config["economy"]["moatSecurityWinter"]) if frozen else int(data.config["economy"]["moatSecuritySummer"])
-	var sec_cap: int = min(80, 40 + state.keep_lv * 10 + moat_sec + state.guard_lv * 10 + (10 if int(state.genes["piety"]) >= 20 else 0) - (15 if dom == "demon" else 0))
+		moat_sec = int(econ["moatSecurityWinter"]) if frozen else int(econ["moatSecuritySummer"])
+	var guard_sec: int = int(data.config["guardLevels"][str(state.guard_lv)]["securityBonus"])
+	var sec_cap: int = min(80, 40 + state.keep_lv * 10 + moat_sec + guard_sec + (10 if int(state.genes["piety"]) >= 20 else 0) - (15 if dom == "demon" else 0))
 	if out == 0 and int(state.genes["commerce"]) < 20 and not is_famine:
 		sec_cap = min(100, sec_cap + 20)
 	if state.security < sec_cap:

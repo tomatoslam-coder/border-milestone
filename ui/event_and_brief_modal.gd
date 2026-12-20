@@ -5,7 +5,15 @@ signal event_choice_picked(event_id: String, choice_id: String)
 signal brief_closed
 signal endless_selected
 signal restart_selected
+signal new_game_confirmed
 
+const PORTRAIT_PATHS: Dictionary = {
+	"馬克": "res://art/sprites/portrait_mark.png",
+	"莉娜": "res://art/sprites/portrait_lina.png",
+	"巴頓": "res://art/sprites/portrait_barton.png"
+}
+
+var _portrait_rect: TextureRect
 var _title_lbl: Label
 var _advisor_tag: Label
 var _body_lbl: RichTextLabel
@@ -46,15 +54,35 @@ func _ready() -> void:
 	vbox.add_theme_constant_override("separation", 12)
 	panel.add_child(vbox)
 
+	# Header row with optional advisor portrait
+	var header_row := HBoxContainer.new()
+	header_row.add_theme_constant_override("separation", 14)
+	vbox.add_child(header_row)
+
+	_portrait_rect = TextureRect.new()
+	_portrait_rect.custom_minimum_size = Vector2(84, 84)
+	_portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait_rect.visible = false
+	header_row.add_child(_portrait_rect)
+
+	var title_col := VBoxContainer.new()
+	title_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	title_col.add_theme_constant_override("separation", 4)
+	header_row.add_child(title_col)
+
 	_title_lbl = Label.new()
-	_title_lbl.add_theme_font_size_override("font_size", 22)
+	_title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_title_lbl.add_theme_font_size_override("font_size", 21)
 	_title_lbl.add_theme_color_override("font_color", Color(0.98, 0.90, 0.68))
-	vbox.add_child(_title_lbl)
+	title_col.add_child(_title_lbl)
 
 	_advisor_tag = Label.new()
+	_advisor_tag.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_advisor_tag.add_theme_font_size_override("font_size", 14)
 	_advisor_tag.add_theme_color_override("font_color", Color(0.68, 0.82, 0.95))
-	vbox.add_child(_advisor_tag)
+	title_col.add_child(_advisor_tag)
 
 	_body_lbl = RichTextLabel.new()
 	_body_lbl.bbcode_enabled = true
@@ -62,11 +90,30 @@ func _ready() -> void:
 	vbox.add_child(_body_lbl)
 
 	_btn_box = VBoxContainer.new()
+	_btn_box.size_flags_vertical = Control.SIZE_SHRINK_END
 	_btn_box.add_theme_constant_override("separation", 8)
 	vbox.add_child(_btn_box)
 
+func _set_advisor_portrait(advisor_hint: String) -> void:
+	var tex: Texture2D = null
+	for k in PORTRAIT_PATHS.keys():
+		if advisor_hint.find(k) != -1:
+			var p: String = PORTRAIT_PATHS[k]
+			if FileAccess.file_exists(p) and ResourceLoader.exists(p):
+				var res := ResourceLoader.load(p)
+				if res is Texture2D:
+					tex = res
+			break
+	if tex != null:
+		_portrait_rect.texture = tex
+		_portrait_rect.visible = true
+	else:
+		_portrait_rect.texture = null
+		_portrait_rect.visible = false
+
 func show_prologue() -> void:
 	_clear_btns()
+	_set_advisor_portrait("巴頓")
 	_title_lbl.text = "【第 1 年・春｜荒地立碑】"
 	_advisor_tag.text = "幕僚班底：老帳房・馬克 ｜ 情報販子・莉娜 ｜ 老衛隊長・巴頓"
 	_body_lbl.text = "巴頓將領主印章放上木桌：\n「王國把這塊夾在魔領與荒林之間的爛地丟給您，沒給援軍，只給了一百二十枚金幣與四十張要吃飯的嘴。」\n\n馬克撥響算盤：\n「城內最多住五十人，多出來的領民會自己跑去城外開墾養牛——賺得多，但也招哥布林。怎麼選，您自己定。」\n\n[color=#ffd27d]提示：點擊城門口《無名界碑》可檢視 4 條路線基因；每季擁有 3 點政令點數。[/color]"
@@ -75,8 +122,10 @@ func show_prologue() -> void:
 
 func show_event(state: GameState, evt: Dictionary) -> void:
 	_clear_btns()
+	var adv_name: String = String(evt.get("advisor", "馬克"))
+	_set_advisor_portrait(adv_name)
 	_title_lbl.text = "📜 " + evt["title"]
-	_advisor_tag.text = "匯報幕僚：%s" % evt.get("advisor", "馬克")
+	_advisor_tag.text = "匯報幕僚：%s" % adv_name
 	_body_lbl.text = evt["body"]
 	for ch in evt["choices"]:
 		var req_c: int = int(ch.get("requireCommerce", 0))
@@ -93,6 +142,7 @@ func show_event(state: GameState, evt: Dictionary) -> void:
 
 func show_daily_brief(state: GameState, config: Dictionary, settle: Dictionary, extra_note: String = "") -> void:
 	_clear_btns()
+	_set_advisor_portrait("馬克")
 	var s_name: String = config["seasonNames"][state.season]
 	_title_lbl.text = "📰 領地日報｜第 %d 年・%s" % [state.year, s_name]
 	_advisor_tag.text = "老帳房・馬克 與 情報販子・莉娜 聯合呈報"
@@ -116,6 +166,7 @@ func show_daily_brief(state: GameState, config: Dictionary, settle: Dictionary, 
 
 func show_offline_brief(bonus: Dictionary) -> void:
 	_clear_btns()
+	_set_advisor_portrait("馬克")
 	_title_lbl.text = "🌙 領地離線日報（離開 %d 小時）" % bonus["hours"]
 	_advisor_tag.text = "老帳房・馬克"
 	_body_lbl.text = "您不在的這段時間，城裡一切太平，絕無偷襲與餓死。\n\n[color=#99ee99]安全離線補貼：+%d 金幣 ｜ +%d 魔晶碎片[/color]" % [bonus["gold"], bonus["shards"]]
@@ -124,6 +175,7 @@ func show_offline_brief(bonus: Dictionary) -> void:
 
 func show_milestone_panel(state: GameState, config: Dictionary) -> void:
 	_clear_btns()
+	_set_advisor_portrait("")
 	var dom: String = state.get_dominant_gene(20, config)
 	var dom_name := "尚無主導路線（草根荒地）"
 	if dom == "order": dom_name = "王國秩序（正規傭兵團）"
@@ -145,6 +197,7 @@ func show_milestone_panel(state: GameState, config: Dictionary) -> void:
 
 func show_border_map(state: GameState) -> void:
 	_clear_btns()
+	_set_advisor_portrait("莉娜")
 	_title_lbl.text = "🗺 邊境 6 節點戰略捲軸（3 色燈號）"
 	_advisor_tag.text = "情報販子・莉娜 即時標記"
 	var l_a := "🔴 已吞併" if state.neighbor_a_annexed else ("🔴 淪陷" if state.neighbor_a_fallen else ("🟡 破產告急(%d/3季)" % state.neighbor_a_bankrupt_seasons if state.neighbor_a_wealth < 20 else "🟢 穩健"))
@@ -162,13 +215,45 @@ func show_border_map(state: GameState) -> void:
 	txt += "5. 自由商會分會：%s ｜ 關係 %d\n" % [l_m, state.genes["commerce"]]
 	txt += "6. 魔王北境前哨：%s ｜ 威脅 %d / 100\n\n" % [l_d, state.demon_threat]
 	txt += "[b]【三大魔獸生態壓力】[/b]\n"
-	txt += "哥布林壓力：%d/100 ｜ 史萊姆異變：%d/100 ｜ 勇者狀態：%s" % [state.goblin_pressure, state.slime_anomaly, state.hero_state]
+	txt += "哥布林壓力：%d/100 ｜ 史萊姆異變：%d/100\n\n" % [state.goblin_pressure, state.slime_anomaly]
+	txt += "[b]【巡遊與敵對冷卻查閱】[/b]\n"
+	txt += "勇者狀態：%s（冷卻餘 %d 季）\n" % [state.hero_state, state.hero_cooldown]
+	txt += "巨龍狀態：%s（造訪冷卻餘 %d 季）\n" % [state.dragon_state, state.dragon_cooldown]
+	txt += "敵對休戰冷卻：王國 %d 季 ｜ 教團 %d 季 ｜ 商會 %d 季" % [
+		int(state.hostile_siege_cooldown.get("order", 0)),
+		int(state.hostile_siege_cooldown.get("piety", 0)),
+		int(state.hostile_siege_cooldown.get("commerce", 0))
+	]
 	_body_lbl.text = txt
 	_add_btn("收起邊境圖", func(): visible = false)
 	visible = true
 
+func show_system_menu(has_save: bool) -> void:
+	_clear_btns()
+	_set_advisor_portrait("")
+	_title_lbl.text = "☰ 領主系統選單"
+	_advisor_tag.text = "存檔狀態：%s" % ("已有本機存檔（自動保存）" if has_save else "尚未建立存檔")
+	_body_lbl.text = "本遊戲於每次政令執行與季節結算後自動寫入本機存檔。\n\n如需從第 1 年・春重新開始，請點選下方「開新局」。"
+	_add_btn("開新局（刪除現有存檔並重置）", func(): show_new_game_confirm(has_save))
+	_add_btn("繼續執政", func(): visible = false)
+	visible = true
+
+func show_new_game_confirm(has_save: bool) -> void:
+	_clear_btns()
+	_set_advisor_portrait("馬克")
+	_title_lbl.text = "⚠️ 確認開新局？"
+	_advisor_tag.text = "老帳房・馬克"
+	_body_lbl.text = "領主大人，確定要開新局嗎？\n\n[color=#ff8877]此操作將永久刪除現有存檔（%s）並重置至第 1 年・春，無法復原。[/color]" % ("偵測到既有存檔" if has_save else "目前無舊存檔")
+	_add_btn("確認刪除存檔並開新局", func():
+		visible = false
+		emit_signal("new_game_confirmed")
+	)
+	_add_btn("取消（保留現有進度）", func(): visible = false)
+	visible = true
+
 func show_ending_or_gameover(state: GameState) -> void:
 	_clear_btns()
+	_set_advisor_portrait("")
 	if state.game_over_reason != "":
 		_title_lbl.text = "💀 領地覆滅（Game Over）"
 		_advisor_tag.text = "第 %d 年・第 %d 季" % [state.year, state.turn_index]
@@ -184,12 +269,14 @@ func show_ending_or_gameover(state: GameState) -> void:
 
 func _clear_btns() -> void:
 	for c in _btn_box.get_children():
+		_btn_box.remove_child(c)
 		c.queue_free()
 
 func _add_btn(label_text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = label_text
 	b.custom_minimum_size = Vector2(0, 48)
+	b.size_flags_vertical = Control.SIZE_SHRINK_END
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.pressed.connect(cb)
 	_btn_box.add_child(b)

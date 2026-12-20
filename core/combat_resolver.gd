@@ -9,7 +9,8 @@ func _init(p_data: DataLoader, p_rng: RandomNumberGenerator = null) -> void:
 	rng = p_rng if p_rng != null else RandomNumberGenerator.new()
 
 func get_adventurer_power(state: GameState) -> int:
-	var base_pwr: int = 15 + (state.keep_lv * 10) + (state.tavern_lv * 8)
+	var tavern_pwr: int = int(data.config["tavernLevels"][str(state.tavern_lv)]["advPower"])
+	var base_pwr: int = 15 + (state.keep_lv * 10) + tavern_pwr
 	if state.security >= 70:
 		base_pwr += 10
 	elif state.security < 30:
